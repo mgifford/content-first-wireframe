@@ -117,16 +117,21 @@ To turn AI tools off after enabling them, click the **Turn off AI tools** link a
 
 ### Browser requirements
 
-Chrome Built-in AI uses the experimental **Prompt API** (`window.ai.languageModel`), which is available in:
+The tools use the **Prompt API** (`LanguageModel`), which is available in Chrome 148 and later on desktop. No flag is needed. Chrome [requires](https://developer.chrome.com/docs/ai/get-started#requirements):
 
-- Chrome 127+ with the **Prompt API for Gemini Nano** flag enabled (`chrome://flags/#prompt-api-for-gemini-nano`)
-- Chrome Dev or Canary channels where the flag may be on by default
+- Windows 10 or 11, macOS 13 or later, Linux, or ChromeOS on a Chromebook Plus
+- at least 22 GB of free disk space
+- a GPU with more than 4 GB of memory, or 16 GB of RAM and 4 CPU cores
+
+Chrome downloads the model the first time you use one of the tools. The sidebar says so beforehand, and shows the progress. Edge offers the same API with its own model as a preview.
+
+The prompts are in English, and the tools ask the browser for a model that supports English.
 
 When AI is **not available**, the AI Writing Tools section shows an explanatory message and all five AI buttons are hidden. The rest of the tool works exactly as before — **authoring without AI is always supported.**
 
 ### Privacy
 
-All AI processing happens locally in your browser using Chrome's on-device Gemini Nano model. No wireframe content, suggestions, or usage data is transmitted to any external server.
+All AI processing happens locally in your browser using the browser's on-device model (Gemini Nano in Chrome). No wireframe content, suggestions, or usage data is transmitted to any external server.
 
 
 

@@ -91,6 +91,24 @@
         pendingApplyFn = null;
     }
 
+    // ── Model download ────────────────────────────────────────────────────────
+
+    /** Says that using a tool downloads a model, unless it is on the device already. */
+    function updateDownloadNote(state) {
+        var note = document.getElementById('ai-download-note');
+        if (note) note.hidden = state === 'available' || state === 'unavailable';
+    }
+
+    /** Announces progress in steps of 25%, so screen readers are not interrupted constantly. */
+    function showDownloadProgress(percent) {
+        var status = document.getElementById('ai-download-status');
+        if (!status) return;
+        var step = Math.floor(percent / 25) * 25;
+        // Chrome can also report 0 and 100 when nothing has to be downloaded
+        var message = step > 0 && step < 100 ? 'Downloading the AI model: ' + step + '%.' : '';
+        if (status.textContent !== message) status.textContent = message;
+    }
+
     // ── Loading state ─────────────────────────────────────────────────────────
 
     function setButtonLoading(btnId, loading) {
@@ -103,6 +121,8 @@
             btn.textContent = 'Working\u2026';
         } else {
             btn.textContent = btn.dataset.originalText || btn.textContent;
+            showDownloadProgress(100);
+            window.ChromeAI.getModelState().then(updateDownloadNote);
         }
     }
 
@@ -312,6 +332,7 @@
             declineBtn.addEventListener('click', function () {
                 setPreference('dismissed');
                 banner.hidden = true;
+                updateDownloadNote('unavailable');
             });
         }
     }
@@ -345,6 +366,7 @@
                 setPreference('dismissed');
                 if (buttonsDiv) buttonsDiv.hidden = true;
                 if (descEl)     descEl.hidden     = true;
+                updateDownloadNote('unavailable');
             });
         }
     }
@@ -356,15 +378,17 @@
         var unavailableEl = document.getElementById('ai-tools-unavailable');
         if (!section) return;
 
-        var available = await window.ChromeAI.detect();
+        var modelState = await window.ChromeAI.getModelState();
 
-        if (!available) {
+        if (modelState === 'unavailable') {
             if (unavailableEl) unavailableEl.hidden = false;
             return;
         }
 
         // Chrome AI is available — check stored preference
         var pref = getPreference();
+        window.ChromeAI.onDownloadProgress = showDownloadProgress;
+        if (pref !== 'dismissed') updateDownloadNote(modelState);
 
         if (pref === 'enabled') {
             // User previously opted in — activate immediately
